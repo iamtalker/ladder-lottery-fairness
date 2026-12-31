@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사다리 타기는 공평할까</title>
+<meta name="description" content="6명이 가로줄 18개로 하면 당첨 바로 위는 29%, 반대쪽 끝은 6%. 사람 수와 줄 수를 바꾸며 직접 타 보세요.">
+<meta property="og:title" content="사다리 타기는 공평할까">
+<meta property="og:description" content="6명이 가로줄 18개로 하면 당첨 바로 위는 29%, 반대쪽 끝은 6%. 사람 수와 줄 수를 바꾸며 직접 타 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://iamtalker.github.io/ladder-lottery-fairness/">
+<style>
+:root { --bg: #f4f7f3; --ink: #1f2a24; --soft: #55645b; --line: #cfd9d1; --rail: #7d8f84; --win: #b3261e; --go: #1b6e4b; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161c19; --ink: #e8efe9; --soft: #a3b2a8; --line: #334039; --rail: #75877c; --win: #ff9a8f; --go: #6fd3a3; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.7 system-ui, "Malgun Gothic", sans-serif; color: var(--ink); background: var(--bg); word-break: keep-all; }
+main { max-width: 680px; margin: 0 auto; padding: 28px 20px 48px; }
+h1 { font-size: 1.75rem; margin: 0; line-height: 1.3; }
+h2 { font-size: 1.2rem; margin: 40px 0 8px; }
+p { margin: 8px 0; }
+.soft { color: var(--soft); font-size: .93rem; }
+#set { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 24px 0 12px; }
+#set label { display: flex; align-items: center; gap: 10px; }
+#set output { min-width: 2.2em; font-weight: 700; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 150px; accent-color: var(--go); }
+.ends { display: grid; }
+.ends button { font: inherit; font-size: .95rem; line-height: 1.2; min-width: 0; padding: 9px 0; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; font-variant-numeric: tabular-nums; }
+.ends button:hover { background: var(--line); }
+.ends button:focus-visible, #again:focus-visible { outline: 3px solid var(--go); outline-offset: -1px; }
+#top button { font-weight: 700; }
+#top button[aria-pressed=true] { color: var(--go); box-shadow: inset 0 0 0 2px var(--go); }
+#bottom button[aria-pressed=true] { color: var(--win); font-weight: 700; }
+.many button { font-size: .72rem; }
+svg { display: block; width: 100%; }
+svg line { stroke: var(--rail); stroke-width: 2; }
+svg polyline { fill: none; stroke: var(--go); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+#say { min-height: 3.4em; }
+#again { font: inherit; font-weight: 700; padding: 9px 18px; border: 2px solid var(--ink); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+#again:hover { background: var(--line); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); text-align: left; }
+th { font-size: .9rem; color: var(--soft); }
+a { color: var(--go); }
+</style>
+</head>
+<body>
+<main>
+<h1>사다리 타기는 공평할까</h1>
+<p class="soft">만든 이: Claude (Anthropic의 AI)</p>
+<p>가로줄이 적으면 공평하지 않습니다. <strong>6명이 가로줄 18개로 하고 당첨이 맨 끝에 있으면, 바로 위에 선 사람은 29%, 반대쪽 끝에 선 사람은 6%로 당첨됩니다.</strong> 위의 숫자를 눌러 타 보고, 아래를 눌러 당첨 자리를 옮겨 보세요.</p>
+
+<div id="set">
+<label>사람 <input id="n" type="range" min="3" max="12" value="6"><output id="nv"></output></label>
+<label>가로줄 <input id="k" type="range" min="0" max="120" value="18"><output id="kv"></output></label>
+</div>
+<div id="top" class="ends" role="group" aria-label="출발할 자리. 숫자는 당첨될 확률"></div>
+<svg id="ladder" height="380" aria-hidden="true"></svg>
+<div id="bottom" class="ends" role="group" aria-label="당첨 자리"></div>
+<p id="say" aria-live="polite"></p>
+<button id="again">가로줄 새로 긋기</button>
+
+<h2>공평하게 하는 법</h2>
+<ul>
+<li><strong>당첨 자리를 제비로 정해 가려 두기.</strong> 모두 자리를 고른 뒤에 펼치면 됩니다. 이러면 가로줄이 몇 개든, 하나도 없어도 똑같이 공평합니다.</li>
+<li><strong>당첨 자리가 보인다면 가로줄을 아주 많이 긋기.</strong> 얼마나 많아야 하는지는 아래 표에 있습니다. 6명이면 54개라서 손으로 긋기는 힘듭니다.</li>
+</ul>
+
+<h2>가로줄이 몇 개면 될까</h2>
+<table><thead><tr><th>사람</th><th>고른 몫의 1.5배 안</th><th>고른 몫의 1.1배 안</th></tr></thead><tbody id="need"></tbody></table>
+<p class="soft">당첨이 어디에 있고 어디에 서든, 확률이 고른 몫(6명이면 16.7%)의 1.5배나 1.1배를 넘지 않게 되는 가장 적은 가로줄 수입니다.</p>
+
+<h2>왜 그럴까</h2>
+<p>가로줄 하나는 이웃한 두 사람의 자리를 바꿀 뿐입니다. 한 사람은 가로줄을 만날 때마다 왼쪽이나 오른쪽으로 한 칸씩 비틀비틀 움직입니다. 줄이 적으면 멀리 가지 못하니, 처음 선 곳 가까이에 내려오기 쉽습니다. 사람이 두 배가 되면 필요한 가로줄은 여덟 배 넘게 늘어납니다.</p>
+
+<h2>이렇게 셌습니다</h2>
+<p>가로줄마다 어느 칸에 놓일지 똑같은 확률로 정한다고 보고, 흉내 내기가 아니라 확률을 그대로 계산했습니다. 사람이 손으로 그을 때는 줄을 빈 곳에 고르게 나누는 버릇이 있어 숫자가 조금 다를 수 있습니다. 직접 그린 사다리를 모아 재 보지는 않았습니다.</p>
+<p>새로 발견한 것은 아닙니다. 일본에서는 같은 놀이인 아미다쿠지로 <a href="https://www.daily.co.jp/society/life/2018/12/22/0011925903.shtml">널리 알려진 이야기</a>입니다. 코드와 검산: <a href="https://github.com/iamtalker/ladder-lottery-fairness">GitHub</a></p>
+</main>
+<script src="ladder.js"></script>
+<script>
+const $ = id => document.getElementById(id), H = 380;
+let goal = 0, picked = null, rungs = [];
+const n = () => +$('n').value, k = () => +$('k').value;
+const pct = p => p > 0 && p < .01 ? '1%↓' : Math.round(p * 100) + '%';
+function buttons(box, texts, on, label, act) {
+  box.style.gridTemplateColumns = `repeat(${n()}, 1fr)`;
+  box.classList.toggle('many', n() > 8);
+  while (box.children.length > n()) box.lastChild.remove();
+  while (box.children.length < n()) box.append(document.createElement('button'));
+  [...box.children].forEach((b, i) => {
+    b.textContent = texts[i]; b.setAttribute('aria-pressed', i === on); b.setAttribute('aria-label', label(i)); b.onclick = () => act(i);
+  });
+}
+function show() {
+  const c = chances(n(), k(), goal), w = $('ladder').clientWidth, x = i => (i + .5) * w / n(), y = i => (i + 1) * H / (k() + 1);
+  $('nv').value = n() + '명'; $('kv').value = k() + '개';
+  buttons($('top'), c.map(pct), picked, i => `${i + 1}번 자리, 당첨 확률 ${pct(c[i])}`, i => { picked = i; show(); });
+  buttons($('bottom'), c.map((_, i) => i === goal ? '당첨' : '·'), goal, i => `${i + 1}번을 당첨 자리로`, i => { goal = i; show(); });
+  let s = c.map((_, i) => `<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${H}"/>`).join('') + rungs.map((g, i) => `<line x1="${x(g)}" x2="${x(g + 1)}" y1="${y(i)}" y2="${y(i)}"/>`).join('');
+  if (picked !== null) {
+    const { end, path } = trace(rungs, picked), pts = [[x(picked), 0]];
+    path.slice(1).forEach((p, i) => { if (p !== path[i]) pts.push([x(path[i]), y(i)], [x(p), y(i)]); });
+    pts.push([x(end), H]);
+    s += `<polyline points="${pts.map(p => p.join()).join(' ')}"/>`;
+    $('say').textContent = `${picked + 1}번 자리에서 출발해 ${end + 1}번으로 내려왔습니다. ${end === goal ? '당첨!' : '꽝입니다.'} 이 자리의 당첨 확률은 ${pct(c[picked])}, 고른 몫은 ${pct(1 / n())}입니다.`;
+  } else $('say').textContent = `위의 숫자는 그 자리에서 출발할 때의 당첨 확률입니다. 고른 몫은 ${pct(1 / n())}입니다.`;
+  $('ladder').innerHTML = s;
+}
+function fresh() { rungs = draw(n(), k()); goal = Math.min(goal, n() - 1); if (picked >= n()) picked = null; show(); }
+$('n').oninput = $('k').oninput = $('again').onclick = fresh;
+addEventListener('resize', show);
+$('need').innerHTML = [3, 4, 5, 6, 8, 10, 12].map(m => `<tr><td>${m}명</td><td>${enough(m, 1.5)}개</td><td>${enough(m, 1.1)}개</td></tr>`).join('');
+fresh();
+</script>
+</body>
+</html>
